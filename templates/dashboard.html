@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <section class="card h-100 shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">今日の状況</div>
+      <div class="card-body">
+        <h5 class="card-title">作業予定</h5>
+        {% if today_tasks %}
+        <ul class="list-group mb-3">
+          {% for task in today_tasks %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-semibold">{{ task.title }} ({{ task.category }})</div>
+              <div class="text-muted small">
+                期限: {{ task.due_date.strftime('%Y-%m-%d') }} / 状態: {{ task.status }}
+              </div>
+            </div>
+            {% if task.hive %}
+            <span class="badge bg-warning text-dark">{{ task.hive.identifier }}</span>
+            {% elif task.yard %}
+            <span class="badge bg-warning text-dark">{{ task.yard.name }}</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">本日までの未完了作業はありません。</p>
+        {% endif %}
+
+        <h5 class="card-title">天気メモ</h5>
+        <form method="post" class="row gy-2 gx-2 align-items-center">
+          <div class="col-12">
+            <label class="form-label">地域名</label>
+            <input type="text" class="form-control" name="region" value="{{ weather_region }}" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">天気・気温メモ</label>
+            <input type="text" class="form-control" name="weather" value="{{ weather_condition }}" />
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-sm btn-warning text-dark">保存</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <section class="card h-100 shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">リスクとアラート</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <h5 class="mb-1">分蜂リスク</h5>
+          <p class="fs-4 fw-bold text-danger">{{ swarm_risk }}</p>
+          <p class="text-muted small">最新内検の王台数・群勢・育児圏から推定</p>
+        </div>
+        <div class="mb-3">
+          <h5 class="mb-1">ダニ管理</h5>
+          <p class="mb-0">状況: <strong>{{ mite_status }}</strong></p>
+          {% if mite_per_100 is not none %}
+          <p class="text-muted small">換算値: 100匹あたり {{ mite_per_100 }} 匹</p>
+          {% endif %}
+        </div>
+        <div class="mb-3">
+          <h5 class="mb-1">給餌コメント</h5>
+          <p class="mb-0">{{ feeding_comment|replace('\n', '<br>')|safe }}</p>
+        </div>
+        <div>
+          <h5 class="mb-1">在庫状況</h5>
+          <ul class="list-group">
+            {% for stock in stocks %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ stock.item }}</span>
+              <span>
+                {{ stock.quantity }} {{ stock.unit }}
+                {% if stock.quantity <= stock.minimum %}
+                <span class="badge bg-danger">要補充</span>
+                {% endif %}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

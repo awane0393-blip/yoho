@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">作業カレンダー</h2>
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <section class="card shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">作業追加</div>
+      <div class="card-body">
+        <form method="post" class="row gy-2">
+          <div class="col-12">
+            <label class="form-label">タイトル</label>
+            <input type="text" name="title" class="form-control" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label">期限</label>
+            <input type="date" name="due_date" class="form-control" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label">巣箱</label>
+            <select name="hive_id" class="form-select">
+              <option value="">-</option>
+              {% for hive in hives %}
+              <option value="{{ hive.id }}">{{ hive.identifier }} ({{ hive.yard.name }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">蜂場</label>
+            <select name="yard_id" class="form-select">
+              <option value="">-</option>
+              {% for yard in yards %}
+              <option value="{{ yard.id }}">{{ yard.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">種別</label>
+            <select name="category" class="form-select" required>
+              <option value="給餌">給餌</option>
+              <option value="継箱">継箱</option>
+              <option value="ダニ処理">ダニ処理</option>
+              <option value="合同">合同</option>
+              <option value="分割">分割</option>
+              <option value="採蜜">採蜜</option>
+              <option value="越冬準備">越冬準備</option>
+              <option value="巣門調整">巣門調整</option>
+            </select>
+          </div>
+          <div class="col-12 form-check form-switch ms-2">
+            <input class="form-check-input" type="checkbox" id="notifications_enabled" name="notifications_enabled" checked />
+            <label class="form-check-label" for="notifications_enabled">通知を有効にする</label>
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-warning text-dark">追加</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section class="card shadow-sm mt-3">
+      <div class="card-header bg-warning text-dark fw-bold">季節タスク例</div>
+      <div class="card-body">
+        {% for season, items in SEASON_TASKS.items() %}
+        <h6 class="fw-bold">{{ season }}</h6>
+        <ul class="list-unstyled ms-3">
+          {% for item in items %}
+          <li>・{{ item }}</li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-lg-8">
+    {% for month, items in grouped_tasks.items() %}
+    <section class="card shadow-sm mb-3">
+      <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+        <span>{{ month }}</span>
+        <span class="text-muted small">{{ items|length }} 件</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for task in items %}
+          <form class="list-group-item" method="post" action="{{ url_for('update_task_status', task_id=task.id) }}">
+            <div class="d-flex justify-content-between align-items-start flex-column flex-md-row">
+              <div>
+                <div class="fw-semibold">{{ task.title }}</div>
+                <div class="text-muted small">
+                  {{ task.due_date.strftime('%Y-%m-%d') }} / {{ detect_season(task.due_date) }}期 / {{ task.category }}
+                </div>
+                {% if task.hive %}
+                <div class="badge bg-warning text-dark mt-1">巣箱: {{ task.hive.identifier }}</div>
+                {% elif task.yard %}
+                <div class="badge bg-warning text-dark mt-1">蜂場: {{ task.yard.name }}</div>
+                {% endif %}
+              </div>
+              <div class="text-end">
+                <div class="mb-2">
+                  <select name="status" class="form-select form-select-sm">
+                    <option value="未着手" {% if task.status == '未着手' %}selected{% endif %}>未着手</option>
+                    <option value="進行中" {% if task.status == '進行中' %}selected{% endif %}>進行中</option>
+                    <option value="完了" {% if task.status == '完了' %}selected{% endif %}>完了</option>
+                  </select>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" name="notifications_enabled" id="notify_{{ task.id }}" {% if task.notifications_enabled %}checked{% endif %} />
+                  <label class="form-check-label" for="notify_{{ task.id }}">通知</label>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-warning mt-2">更新</button>
+              </div>
+            </div>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% else %}
+    <p class="text-muted">登録済みの作業はありません。</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

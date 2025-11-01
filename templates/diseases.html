@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">病害虫管理</h2>
+<section class="card shadow-sm">
+  <div class="card-header bg-warning text-dark fw-bold">チェックリスト</div>
+  <div class="card-body">
+    <form method="post" class="row gy-3">
+      {% for disease in diseases %}
+      <div class="col-12 col-lg-6">
+        <div class="border rounded p-3 h-100 bg-light">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="completed_{{ disease.id }}" name="completed_{{ disease.id }}" {% if disease.completed %}checked{% endif %} />
+            <label class="form-check-label fw-bold" for="completed_{{ disease.id }}">{{ disease.name }}</label>
+          </div>
+          <p class="small text-muted">チェック項目: {{ disease.checklist }}</p>
+          <label class="form-label">対処・観察メモ</label>
+          <textarea name="notes_{{ disease.id }}" class="form-control" rows="3">{{ disease.notes }}</textarea>
+          <div class="text-end text-muted small mt-2">更新: {{ disease.updated_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="col-12 text-end">
+        <button type="submit" class="btn btn-warning text-dark">保存</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

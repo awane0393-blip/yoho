@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">内検記録</h2>
+<div class="row g-3">
+  <div class="col-12 col-lg-5">
+    <section class="card shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">新規記録</div>
+      <div class="card-body">
+        <form method="post" class="row gy-2">
+          <div class="col-12">
+            <label class="form-label">日付</label>
+            <input type="date" name="inspected_on" class="form-control" value="{{ now.strftime('%Y-%m-%d') }}" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label">巣箱</label>
+            <select name="hive_id" class="form-select" required>
+              <option value="">選択してください</option>
+              {% for hive in hives %}
+              <option value="{{ hive.id }}">{{ hive.identifier }} ({{ hive.yard.name }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">群勢</label>
+            <input type="text" name="colony_strength" class="form-control" placeholder="強勢/中勢など" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">女王状態</label>
+            <input type="text" name="queen_status" class="form-control" placeholder="産卵良好、王台確認など" />
+          </div>
+          <div class="col-6">
+            <label class="form-label">育児圏(枠数)</label>
+            <input type="number" name="brood_area" min="0" class="form-control" />
+          </div>
+          <div class="col-6">
+            <label class="form-label">貯蜜(枠数)</label>
+            <input type="number" name="honey_stores" min="0" class="form-control" />
+          </div>
+          <div class="col-6">
+            <label class="form-label">王台数</label>
+            <input type="number" name="queen_cells" min="0" class="form-control" />
+          </div>
+          <div class="col-6">
+            <label class="form-label">ダニ数</label>
+            <input type="number" name="mite_count" min="0" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">ダニ数測定法</label>
+            <select name="mite_method" class="form-select">
+              <option value="">未測定</option>
+              <option value="粉砂糖">粉砂糖</option>
+              <option value="落下板">落下板</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">症状メモ</label>
+            <textarea name="symptoms" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">写真URL</label>
+            <input type="url" name="photo_url" class="form-control" placeholder="https://" />
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-warning text-dark">登録</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-lg-7">
+    <section class="card shadow-sm h-100">
+      <div class="card-header bg-warning text-dark fw-bold">内検ログ</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead>
+              <tr class="table-warning">
+                <th>日付</th>
+                <th>巣箱</th>
+                <th>群勢/女王</th>
+                <th>育児圏</th>
+                <th>貯蜜</th>
+                <th>王台</th>
+                <th>ダニ</th>
+                <th>症状</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inspection in inspections %}
+              <tr>
+                <td>{{ inspection.inspected_on.strftime('%Y-%m-%d') }}</td>
+                <td>
+                  <strong>{{ inspection.hive.identifier }}</strong><br />
+                  <span class="text-muted small">{{ inspection.hive.yard.name }}</span>
+                </td>
+                <td>
+                  <div>{{ inspection.colony_strength }}</div>
+                  <div class="text-muted small">{{ inspection.queen_status }}</div>
+                </td>
+                <td>{{ inspection.brood_area or '-' }}</td>
+                <td>{{ inspection.honey_stores or '-' }}</td>
+                <td>{{ inspection.queen_cells or '-' }}</td>
+                <td>
+                  {% if inspection.mite_method %}
+                  {{ inspection.mite_method }}: {{ inspection.mite_count or 0 }}
+                  {% else %}
+                  -
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="text-truncate d-inline-block" style="max-width: 180px" title="{{ inspection.symptoms }}">
+                    {{ inspection.symptoms }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

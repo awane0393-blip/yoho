@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">設定</h2>
+<div class="row g-3">
+  <div class="col-12 col-lg-5">
+    <section class="card shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">蜂場追加</div>
+      <div class="card-body">
+        <form method="post" class="row gy-2">
+          <input type="hidden" name="form_type" value="yard" />
+          <div class="col-12">
+            <label class="form-label">名称</label>
+            <input type="text" name="name" class="form-control" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label">住所</label>
+            <input type="text" name="address" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">備考</label>
+            <textarea name="note" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-warning text-dark">追加</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+  <div class="col-12 col-lg-7">
+    <section class="card shadow-sm">
+      <div class="card-header bg-warning text-dark fw-bold">巣箱追加</div>
+      <div class="card-body">
+        <form method="post" class="row gy-2">
+          <input type="hidden" name="form_type" value="hive" />
+          <div class="col-12">
+            <label class="form-label">蜂場</label>
+            <select name="yard_id" class="form-select" required>
+              {% for yard in yards %}
+              <option value="{{ yard.id }}">{{ yard.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label">巣箱番号</label>
+            <input type="text" name="identifier" class="form-control" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label">系統</label>
+            <input type="text" name="lineage" class="form-control" />
+          </div>
+          <div class="col-6">
+            <label class="form-label">女王年</label>
+            <input type="number" name="queen_year" class="form-control" />
+          </div>
+          <div class="col-6">
+            <label class="form-label">群勢ランク</label>
+            <select name="strength_rank" class="form-select">
+              <option value="強">強</option>
+              <option value="中">中</option>
+              <option value="弱">弱</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">状態メモ</label>
+            <textarea name="status" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-warning text-dark">登録</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+<section class="card shadow-sm mt-3">
+  <div class="card-header bg-warning text-dark fw-bold">登録一覧</div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead class="table-warning">
+          <tr>
+            <th>蜂場</th>
+            <th>巣箱</th>
+            <th>系統</th>
+            <th>女王年</th>
+            <th>群勢</th>
+            <th>状態</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for hive in hives %}
+          <tr>
+            <td>{{ hive.yard.name }}</td>
+            <td>{{ hive.identifier }}</td>
+            <td>{{ hive.lineage }}</td>
+            <td>{{ hive.queen_year or '-' }}</td>
+            <td>{{ hive.strength_rank }}</td>
+            <td>{{ hive.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

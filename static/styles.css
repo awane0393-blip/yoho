@@ -1,0 +1,36 @@
+body {
+  background: #fffaf0;
+}
+
+.card {
+  border: none;
+  border-radius: 1rem;
+}
+
+.card-header {
+  border-top-left-radius: 1rem !important;
+  border-top-right-radius: 1rem !important;
+}
+
+.navbar-brand {
+  letter-spacing: 0.05em;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+  .navbar-brand {
+    font-size: 1rem;
+  }
+
+  .card {
+    border-radius: 0.8rem;
+  }
+
+  .list-group-item {
+    font-size: 0.95rem;
+  }
+}
